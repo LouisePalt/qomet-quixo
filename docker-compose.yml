@@ -1,0 +1,24 @@
+networks:
+  game_qomet_quixo:
+    driver: bridge
+    ipam:
+      config:
+        - subnet: 126.22.0.0/16
+
+services:
+
+  backend:
+    container_name: qomet_quixo_back
+    build: .
+    networks:
+      - game_qomet_quixo
+
+  frontend:
+    container_name: qomet_quixo_front
+    build: src/ui
+    ports:
+      - "80:80"
+    depends_on:
+      - backend
+    networks:
+      - game_qomet_quixo

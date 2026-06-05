@@ -1,0 +1,35 @@
+networks:
+  game_qomet_quixo:
+    driver: bridge
+    ipam:
+      config:
+        - subnet: 126.22.0.0/16
+
+services:
+
+  backend:
+    container_name: qomet_quixo_back
+    build: .
+    ports:
+      - "8000:8000"
+    networks:
+      - game_qomet_quixo
+    volumes:
+      - ./src/game:/app/src/game:rw
+    command: ["uvicorn", "app:app", "--reload", "--host", "0.0.0.0"]
+
+  frontend:
+    container_name: qomet_quixo_front
+    build:
+      context: src/ui
+      target: build
+    ports:
+      - "5173:5173"
+    depends_on:
+      - backend
+    networks:
+      - game_qomet_quixo
+    volumes:
+      - ./src/ui:/app:rw
+      - /app/node_modules
+    command: ["npm", "run", "dev", "--", "--host"]
